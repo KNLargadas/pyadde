@@ -30,7 +30,11 @@ class ComposeAdirTest(unittest.TestCase):
 
     def test_position_forms(self):
         self.assertIn('GRP DESC -1 0 ', self.compose(position=-1))
-        self.assertIn('GRP DESC 12 ', self.compose(position=12))
+        self.assertIn('GRP DESC 12 12 ', self.compose(position=12))
+        self.assertIn('GRP DESC 0 0 ', self.compose(position=0))
+        self.assertIn('GRP DESC 5 5 ', self.compose(position='5'))
+        self.assertIn('GRP DESC X X ', self.compose(position='x'))
+        self.assertIn('GRP DESC 1095519264 ', self.compose(position='ALL'))
         self.assertIn('GRP DESC 3 5 ', self.compose(position=(3, 5)))
         self.assertIn('GRP DESC 3 5 ', self.compose(position='(3, 5)'))
 

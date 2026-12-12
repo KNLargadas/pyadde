@@ -206,7 +206,7 @@ class AddeClient():
                         logger.error(f'Failed to unzip the response content {v} of adir request')
                         raise
 
-                # other ports are returned as sent: 503 is uncompressed, 500 is unix compress (not supported here)
+                # other ports are returned as sent: 500 is uncompressed, 503 is unix compress (not supported here)
                 return total_data.getvalue()
 
         except (asyncio.TimeoutError, ConnectionRefusedError) as re:
@@ -512,35 +512,30 @@ class AddeClient():
                 time = f'{stime} {etime}'
 
 
+        # follows decodeADIRString of VisAD's AddeURLConnection
+        position = position.strip()
         if position == '':
             lposition = '0 0'
-        elif len(position) > 1:
-            if position.lower() == 'all':
-                lposition = 1095519264  # ALL in binary int 32
-            elif position.lower() == 'x':
-                lposition = 'X X'
-            else:
-                try:
-                    posval = int(position)
-                    if posval < 0:
-                        lposition = position + ' 0'
-                    else:
-                        lposition = position  # + ' ' + position
-                except Exception as e:
-                    try:
-                        position = ast.literal_eval(position)
-                        if isinstance(position, typing.Iterable):
-                            lposition = ' '.join(map(str, position))
-                        else:
-                            lposition = str(position)
-
-                    except Exception as e:
-
-                        lposition = str(position)
-
-
+        elif position.lower() == 'all':
+            lposition = 1095519264  # ALL in binary int 32
+        elif position.lower() == 'x':
+            lposition = 'X X'
         else:
-            lposition = position
+            try:
+                posval = int(position)
+                if posval <= 0:  # relative, a missing end is 0
+                    lposition = f'{posval} 0'
+                else:  # absolute, a single number is a range of one
+                    lposition = f'{posval} {posval}'
+            except ValueError:
+                try:
+                    pos = ast.literal_eval(position)
+                    if isinstance(pos, (list, tuple)):
+                        lposition = ' '.join(map(str, pos))
+                    else:
+                        lposition = str(pos)
+                except (ValueError, SyntaxError):
+                    lposition = position
 
         pos_str = f'{group} {descriptor} {lposition} '
 
