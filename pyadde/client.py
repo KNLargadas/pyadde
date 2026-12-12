@@ -206,6 +206,9 @@ class AddeClient():
                         logger.error(f'Failed to unzip the response content {v} of adir request')
                         raise
 
+                # other ports are returned as sent: 503 is uncompressed, 500 is unix compress (not supported here)
+                return total_data.getvalue()
+
         except (asyncio.TimeoutError, ConnectionRefusedError) as re:
             logger.error(f'Issues ({re}) connecting to host {self.host}')
             raise
