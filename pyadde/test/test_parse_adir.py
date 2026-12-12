@@ -41,6 +41,13 @@ class ParseAdirTest(unittest.TestCase):
         dirs = self.parse(data)
         self.assertEqual([len(d.comment_cards or ()) for d in dirs], [0, 3, 1])
 
+    def test_cards_are_sized_by_the_directory_not_by_numbytes(self):
+        # VisAD reads comment_count cards whatever the record size word says
+        bad = bytearray(record(1, ncards=2))
+        bad[0:4] = struct.pack('!i', 999)
+        dirs = self.parse(bytes(bad) + record(2, 130000))
+        self.assertEqual(len(dirs), 2)
+
     def test_terminator_is_ignored(self):
         data = record(1) + record(2, 130000) + struct.pack('!i', 0)
         self.assertEqual(len(self.parse(data)), 2)

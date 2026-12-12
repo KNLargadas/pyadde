@@ -319,7 +319,6 @@ class AddeClient():
 
         AD_DIRSIZE = 64*4
         AD_HEADER = 8  # numbytes + area number
-        AD_FIXED = 4 + AD_DIRSIZE  # what numbytes counts besides the comment cards: area number + directory
 
         numbytes, areanumber = struct.unpack('!2i', bin_response[:AD_HEADER])
 
@@ -330,7 +329,8 @@ class AddeClient():
         dirs = list()
 
         # every directory is framed by its own header so walk the response record by record.
-        # A record is numbytes(4) + areanumber(4) + directory(256) + comment cards(80 each)
+        # A record is numbytes(4) + areanumber(4) + directory(256) + comment cards(80 each); the numbytes of a record
+        # is the word that trails the previous one and a numbytes of 0 ends the response (AreaDirectoryList.readDirectory)
         pos = 0
         while pos + AD_HEADER + AD_DIRSIZE <= len(bin_response):
             numbytes, areanumber = struct.unpack('!2i', bin_response[pos:pos + AD_HEADER])
@@ -342,10 +342,11 @@ class AddeClient():
             ad = area_directory(dir_bytes=bin_response[start:end])
 
             # cards hold info that can be eventually used (lat lon, res) or just some other staff maybe even bogus
-            csize = max(numbytes - AD_FIXED, 0)
-            if ad.comment_count > 0:
+            # like VisAD's AreaDirectoryList the number of cards is the last word of the directory
+            csize = max(ad.comment_count, 0) * 80
+            if csize:
                 cbytes = bin_response[end:end + csize]
-                if len(cbytes) >= ad.comment_count * 80:
+                if len(cbytes) >= csize:
                     ad.add_comments(comment_bytes=cbytes)
                 else:
                     logger.warning(f'Directory {areanumber} announces {ad.comment_count} comment cards '
