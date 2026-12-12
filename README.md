@@ -10,20 +10,25 @@ The lib depends on the ``pyarea`` library because ADDE actually transfers McIDAS
 
 ## License
 
-Copyright (C) 2017 Ioan Ferencik, Solargis s.r.0
+Copyright 2017 Ioan Ferencik, Solargis s.r.o
 
-This file is a python port and a bit more of McIDAS Area java reader/writer
-part of the ``edu.wisc.ssec.mcidas`` package. Copyright (C) 1998 - 2011 by 
-Tom Whittaker, Tommy Jasmin, Tom Rink, Don Murray, James Kelly, Bill Hibbard, 
-Dave Glowacki, Curtis Rueden and others.
+This file is a Python port of ``edu.wisc.ssec.mcidas.adde``. Copyright 
+1998 - 2023 by Tom Whittaker, Tommy Jasmin, Tom Rink, Don Murray, James 
+Kelly, Bill Hibbard, Dave Glowacki, Curtis Rueden and others.
+
+The original work is licensed under the GNU Library General Public License,
+version 2.0 or later. As permitted in the "or later" clause of the license,
+this port and all its derived modifications are distributed under the terms of
+the GNU Lesser General Public License, version 3.0 or later.
 
 This library is free software; you can redistribute it and/or modify it under 
-the terms of the GNU Library General Public License as published by the Free 
-Software Foundation; either version 2 of the License, or (at your option) 
-any later version. You may obtain a copy of the License at:
-
-    https://www.gnu.org/licenses/old-licenses/lgpl-2.0.en.html
+the terms of the GNU Lesser General Public License as published by the Free 
+Software Foundation; either version 3.0 of the License, or (at your option) 
+any later version.
 
 This library is distributed in the hope that it will be useful, but WITHOUT ANY 
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A 
-PARTICULAR PURPOSE.  See the GNU Library General Public License for more details.
+PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License along 
+with this library; if not, see <https://www.gnu.org/licenses/lgpl-3.0.html>.

@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyadde"
-version = "0.1.0"
-description = "Asynchronous Python client for the McIDAS ADDE binary protocol"
+version = "0.1.1"
+description = "Python 3 client for UWisc ADDE protocol"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "LGPL-2.0-or-later" }
-authors = [{ name = "Ioan Ferencik", email = "ioan.ferencik@solargis.com" }]
+license = "LGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Ioan Ferencik", email = "ferencikioan@gmail.com" }]
 dependencies = ["numpy", "pyarea>=0.2.1"]
 
 [project.optional-dependencies]
