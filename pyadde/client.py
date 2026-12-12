@@ -313,43 +313,42 @@ class AddeClient():
 
         """
 
-        dlen = len(bin_response)-8
         AD_DIRSIZE = 64*4
-        offset = 8
+        AD_HEADER = 8  # numbytes + area number
+        AD_FIXED = 4 + AD_DIRSIZE  # what numbytes counts besides the comment cards: area number + directory
 
+        numbytes, areanumber = struct.unpack('!2i', bin_response[:AD_HEADER])
 
-        numbytes, areanumber = struct.unpack('!2i', bin_response[:8])
-
-        dirs = list()
-
-        n = 0
-        j = 0
         if numbytes == 0:  # something went wrong
             msg = ''.join([e for e in bin_response[12:12 + 72].decode('utf-8') if e.isalpha() or e == ' '])
             raise Exception(msg)  # should still be 96 bytes with the error
 
+        dirs = list()
 
-        while n < dlen - numbytes:
-            start = n + offset
+        # every directory is framed by its own header so walk the response record by record.
+        # A record is numbytes(4) + areanumber(4) + directory(256) + comment cards(80 each)
+        pos = 0
+        while pos + AD_HEADER + AD_DIRSIZE <= len(bin_response):
+            numbytes, areanumber = struct.unpack('!2i', bin_response[pos:pos + AD_HEADER])
+            if numbytes <= 0:  # terminator
+                break
+            start = pos + AD_HEADER
             end = start + AD_DIRSIZE
 
-            adir_bytes = bin_response[start:end]
+            ad = area_directory(dir_bytes=bin_response[start:end])
 
-
-            ad = area_directory(dir_bytes=adir_bytes)
-
+            # cards hold info that can be eventually used (lat lon, res) or just some other staff maybe even bogus
+            csize = max(numbytes - AD_FIXED, 0)
             if ad.comment_count > 0:
-                # cards hold info that can be eventually used (lat lon, res) or just some other staff maybe even bogus
-                csize = ad.comment_count*80
-                cbytes = bin_response[end:end+csize]
-
-                ad.add_comments(comment_bytes=cbytes)
-
-            t = AD_DIRSIZE + offset + csize
+                cbytes = bin_response[end:end + csize]
+                if len(cbytes) >= ad.comment_count * 80:
+                    ad.add_comments(comment_bytes=cbytes)
+                else:
+                    logger.warning(f'Directory {areanumber} announces {ad.comment_count} comment cards '
+                                   f'but only {len(cbytes)} bytes of cards were sent')
 
             dirs.append(ad)
-            n += t
-            j += 1
+            pos = end + csize
         dirs.sort(key=lambda adir: adir.nominal_time)
         return dirs
 
