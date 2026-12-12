@@ -12,5 +12,11 @@ license = { text = "LGPL-2.0-or-later" }
 authors = [{ name = "Ioan Ferencik", email = "ioan.ferencik@solargis.com" }]
 dependencies = ["numpy", "pyarea>=0.2.1"]
 
+[project.optional-dependencies]
+test = ["pytest"]
+
 [tool.setuptools]
 packages = ["pyadde"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
