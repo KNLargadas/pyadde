@@ -1,3 +1,4 @@
+import functools
 import os
 import logging
 import socket
@@ -5,7 +6,6 @@ import numpy as np
 import time
 _, n = os.path.split(os.path.abspath(__file__))
 
-logging.basicConfig()
 logger = logging.getLogger(n)
 
 
@@ -48,52 +48,40 @@ def host2int(host):
 
 
 
-def flush_cache(passwd):
+def timeit(func=None, loops=1, verbose=False):
     """
-    Flush Linux VM caches. Useful for doing meaningful tmei measurements for
-    NetCDF or similar libs.
-    Needs sudo password
-    :return: bool, True if success, False otherwise
+    Decorator that logs the run time of a function, usable as @timeit or @timeit(loops=3, verbose=True).
+    The result of the last run is returned.
     """
-    logger.debug('Clearing the OS cache using sudo -S sh -c "sync; echo 3 > /proc/sys/vm/drop_caches')
-    #ret = os.system('echo %s | sudo -S sh -c "sync; echo 3 > /proc/sys/vm/drop_caches"' % passwd)
-    ret = os.popen('sudo -S sh -c "sync; echo 3 > /proc/sys/vm/drop_caches"', 'w').write(passwd)
-    return not bool(ret)
+    if func is not None:
 
-def timeit(func=None,loops=1,verbose=False, clear_cache=False, sudo_passwd=None):
-    #print 0, func, loops, verbose, clear_cache, sudo_passwd
-    if func != None:
-        if clear_cache:
-            assert sudo_passwd, 'sudo_password argument is needed to clear the kernel cache'
-
-        def inner(*args,**kwargs):
+        @functools.wraps(func)
+        def inner(*args, **kwargs):
             sums = 0.0
-            mins = 1.7976931348623157e+308
+            mins = float('inf')
             maxs = 0.0
+            result = None
             logger.debug('====%s Timing====' % func.__name__)
-            for i in range(0,loops):
-                if clear_cache:
-                    flush_cache(sudo_passwd)
+            for i in range(0, loops):
                 t0 = time.time()
-                result = func(*args,**kwargs)
+                result = func(*args, **kwargs)
                 dt = time.time() - t0
-                mins = dt if dt < mins else mins
-                maxs = dt if dt > maxs else maxs
+                mins = min(mins, dt)
+                maxs = max(maxs, dt)
                 sums += dt
-                if verbose == True:
-                    logger.debug('\t%r ran in %2.9f sec on run %s' %(func.__name__,dt,i))
-            logger.debug('%r min run time was %2.9f sec' % (func.__name__,mins))
-            logger.debug('%r max run time was %2.9f sec' % (func.__name__,maxs))
-            logger.info('%r avg run time was %2.9f sec in %s runs' % (func.__name__,sums/loops,loops))
+                if verbose:
+                    logger.debug('\t%r ran in %2.9f sec on run %s' % (func.__name__, dt, i))
+            logger.debug('%r min run time was %2.9f sec' % (func.__name__, mins))
+            logger.debug('%r max run time was %2.9f sec' % (func.__name__, maxs))
+            logger.info('%r avg run time was %2.9f sec in %s runs' % (func.__name__, sums / loops, loops))
             logger.debug('==== end ====')
             return result
 
         return inner
     else:
         def partial_inner(func):
-            return timeit(func,loops,verbose, clear_cache, sudo_passwd)
+            return timeit(func, loops, verbose)
         return partial_inner
-
 
 
 def _replicate(input_array, dim1_fact, dim2_fact):

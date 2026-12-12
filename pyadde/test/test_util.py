@@ -30,6 +30,29 @@ class UtilTest(unittest.TestCase):
         np.testing.assert_array_equal(out, a)
         self.assertEqual(out.dtype, np.uint8)
 
+    def test_timeit_forms(self):
+        calls = []
+
+        @util.timeit
+        def plain(a):
+            calls.append(a)
+            return a * 2
+
+        @util.timeit(loops=3)
+        def looped(a):
+            calls.append(a)
+            return a + 1
+
+        self.assertEqual(plain(2), 4)
+        self.assertEqual(looped(1), 2)
+        self.assertEqual(calls, [2, 1, 1, 1])
+        self.assertEqual(plain.__name__, 'plain')
+
+    def test_no_sudo_helpers(self):
+        self.assertFalse(hasattr(util, 'flush_cache'))
+        with self.assertRaises(TypeError):
+            util.timeit(lambda: None, clear_cache=True)
+
 
 if __name__ == '__main__':
     unittest.main()
