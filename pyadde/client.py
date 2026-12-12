@@ -1,3 +1,4 @@
+import ast
 import asyncio
 import struct
 from pyadde import util
@@ -500,6 +501,7 @@ class AddeClient():
         position = str(position)
 
 
+        time = None
         if stime:
             if not etime:
                 time = f'{stime} {stime}'
@@ -523,7 +525,7 @@ class AddeClient():
                         lposition = position  # + ' ' + position
                 except Exception as e:
                     try:
-                        position = eval(position)
+                        position = ast.literal_eval(position)
                         if isinstance(position, typing.Iterable):
                             lposition = ' '.join(map(str, position))
                         else:
@@ -554,7 +556,7 @@ class AddeClient():
 
         band_str = f'BAND={band} ' if band else ''
         day_str = f'DAY={day} ' if day else ''
-        time_str = f'TIME={time} ' if day else ''
+        time_str = f'TIME={time} ' if time else ''
         aux_str = f'AUX={aux} ' if aux else ''
         req_text = f'{pos_str}{band_str}{day_str}{time_str}{aux_str}{extra_args_str}'
 
