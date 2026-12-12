@@ -1,6 +1,7 @@
 import ast
 import asyncio
 import struct
+import sys
 from pyadde import util
 import io
 import os
@@ -1033,3 +1034,112 @@ async def collect(hosts=None):
         taks = asyncio.ensure_future(test(host=h))
         tasks.append(taks)
     return await asyncio.gather(*tasks, return_exceptions=True)
+
+
+if __name__ == '__main__':
+    logger = logging.getLogger()
+    logger.setLevel('DEBUG')
+    logger.name = n
+    adde_server = 'goeswest.unidata.ucar.edu'
+    adde_server = 'goeseast.unidata.ucar.edu'
+    #adde_server = 'satepsanone.nesdis.noaa.gov'
+    # adde_server = 'satepsdist1e.nesdis.noaa.gov'
+    # adde_server = 'tornado.geos.ulm.edu'
+    # adde_server = 'adde.ssec.wisc.edu'
+    # adde_server = 'OPENARCHIVE.SSEC.WISC.EDU'
+    #adde_server = 'adde.eumetsat.int'
+    # adde_server = 'atm.ucar.edu'
+    adde_server = 'amrc.ssec.wisc.edu'
+    # adde_server = 'himawari.ssec.wisc.edu'
+    # adde_server = 'fy2g.ssec.wisc.edu'
+    # adde_server = 'coms.ssec.wisc.edu'
+    # adde_server = 'indoex.ssec.wisc.edu'
+    # adde_server = 'KALPANA.SSEC.WISC.EDU'
+    # adde_server = 'EASTL.SSEC.WISC.EDU'
+    # adde_server = 'weather3.admin.niu.edu'
+    adde_server = 'adde.unidata.ucar.edu'
+    adde_server = 'geoarc.ssec.wisc.edu'
+    if len(sys.argv) > 1:  # python -m pyadde.client adde.ucar.edu
+        adde_server = sys.argv[1]
+    hosts = [
+        'goeswest.unidata.ucar.edu',
+        'lead.unidata.ucar.edu',
+        'atm.ucar.edu',
+        'motherlode.unidata.ucar.edu',
+        'adde.ssec.wisc.edu',
+        'satepsanone.nesdis.noaa.gov',
+        'geoarc.ssec.wisc.edu',
+        'openarchive.ssec.wisc.edu',
+        'amrc.ssec.wisc.edu',
+        'adde.ucar.edu',
+        'adde.unidata.ucar.edu',
+        'eastl.ssec.wisc.edu',
+        'himawari.ssec.wisc.edu'
+
+
+    ]
+    then = datetime.datetime.now()
+
+    loop = asyncio.new_event_loop()  # get_event_loop() without a running loop is deprecated
+    asyncio.set_event_loop(loop)
+    try:
+        try:
+            import matplotlib.pyplot as pylab
+        except ImportError:  # plotting is optional
+            pylab = None
+        f = collect(hosts=[adde_server])
+        #f = collect(hosts=hosts)
+        a = loop.run_until_complete(f)
+        for e in a:
+            try:
+                # for band in e.directory.bands:
+                #     band_chunk_start = 1 + (band - 1) * 18
+                #     # band_chunki_start = ninstr_bytes + (band-1)* n_calib_elements*4
+                #     band_chunk_end = band_chunk_start + 18
+                #
+                #     calib_info = e.cal[band_chunk_start:band_chunk_end]
+                #     print(dict(zip(range(1, len(calib_info) + 1), calib_info)))
+                d = e.data
+
+                for i, b in enumerate(d):
+                    if pylab is None:
+                        print(f'Band {e.directory.bands[i]}', b.shape)
+                        continue
+                    pylab.title(f'Band {e.directory.bands[i]}')
+                    pylab.imshow(b)
+                    pylab.show()
+
+            except Exception as err:
+                if isinstance(e, tuple):  # test() returns (host, exception) when the server could not be used
+                    host, em = e
+                    logger.info(f'Server {host} says {em}')
+                else:
+                    print(e)
+                    logger.error(err)
+
+    except KeyboardInterrupt as ke:
+
+
+        def shutdown_exception_handler(loop, context):
+
+            if "exception" not in context or not isinstance(context["exception"], asyncio.CancelledError):
+                loop.default_exception_handler(context)
+
+
+        loop.set_exception_handler(shutdown_exception_handler)
+        # asyncio.Task.all_tasks() was removed in Python 3.9, it is asyncio.all_tasks() now
+        all_tasks = asyncio.all_tasks(loop)
+        if all_tasks:
+            tasks = asyncio.gather(*all_tasks, return_exceptions=True)
+            tasks.add_done_callback(lambda t: loop.stop())
+            tasks.cancel()
+            while not tasks.done() and not loop.is_closed():
+                loop.run_forever()
+        pending = asyncio.all_tasks(loop)
+        for ptask in pending:
+            ptask.cancel()
+
+    finally:
+        loop.close()
+        now = datetime.datetime.now()
+        logger.info(f'Total run time {now-then}')
