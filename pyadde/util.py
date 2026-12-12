@@ -96,18 +96,19 @@ def timeit(func=None,loops=1,verbose=False, clear_cache=False, sudo_passwd=None)
 
 
 
-@timeit
-def blowup(input_array=None,dim1_fact=None, dim2_fact=None):
-    assert input_array.ndim == 2, f'input_array has to be 2 dimensional'
-    return np.kron(input_array, np.ones((dim1_fact, dim2_fact))).view(input_array.dtype)
+def _replicate(input_array, dim1_fact, dim2_fact):
+    assert input_array.ndim == 2, 'input_array has to be 2 dimensional'
+    assert int(dim1_fact) == dim1_fact and dim1_fact >= 1, f'Invalid dim1_fact {dim1_fact}'
+    assert int(dim2_fact) == dim2_fact and dim2_fact >= 1, f'Invalid dim2_fact {dim2_fact}'
+    # every pixel becomes a dim1_fact x dim2_fact block, the dtype is kept
+    return np.repeat(np.repeat(input_array, int(dim1_fact), axis=0), int(dim2_fact), axis=1)
+
 
 @timeit
-def scale(input_array, scale_dim1, scale_dim2):     # fill A with B scaled by k
-    n, m = input_array.shape
-    Y = n * scale_dim1
-    X = m * scale_dim2
-    A = np.empty(shape=(Y, X), dtype=input_array.dtype)
-    for y in range(0, scale_dim1):
-        for x in range(0, 2):
-            A[y:Y:scale_dim1, x:X:scale_dim2] = input_array
-    return A
+def blowup(input_array=None, dim1_fact=None, dim2_fact=None):
+    return _replicate(input_array, dim1_fact, dim2_fact)
+
+
+@timeit
+def scale(input_array, scale_dim1, scale_dim2):
+    return _replicate(input_array, scale_dim1, scale_dim2)
