@@ -4,7 +4,7 @@ import unittest
 from pyadde.client import AddeClient
 
 
-def adir_record(line_ul, element_ul, lines, elements, line_res, element_res):
+def adir_record(line_ul, element_ul, lines, elements, line_res, element_res, cards=()):
     words = [0] * 64
     words[1] = 4
     words[3], words[4] = 2017121, 120000
@@ -13,7 +13,9 @@ def adir_record(line_ul, element_ul, lines, elements, line_res, element_res):
     words[11], words[12] = line_res, element_res
     words[13] = 1  # one band
     words[18] = 1  # band 1
-    return struct.pack('!2i', 260, 1) + struct.pack('!64i', *words)
+    words[63] = len(cards)
+    text = b''.join(c.ljust(80).encode() for c in cards)
+    return struct.pack('!2i', 260 + len(text), 1) + struct.pack('!64i', *words) + text
 
 
 class AgetCoordsTest(unittest.IsolatedAsyncioTestCase):
@@ -54,6 +56,36 @@ class AgetCoordsTest(unittest.IsolatedAsyncioTestCase):
         client = self.make_client(adir_record(100, 40, 50, 30, 2, 4))
         txt = await self.aget(client, coord_type='A', coord_pos='C')
         self.assertIn('AC 25 15 X 50 30 ', txt)
+
+    async def test_earth_center_longitude_is_east_positive_for_the_caller(self):
+        # like latlon= in the VisAD Java client: 90 W is given as -90, the server gets 90
+        client = self.make_client(adir_record(100, 40, 50, 30, 2, 4))
+        txt = await self.aget(client, coord_type='E', coord_pos='C',
+                              coord_start_dim1=43.5, coord_start_dim2=-90.0)
+        self.assertIn('EC 43.5 90.0 X 50 30 ', txt)
+        txt = await self.aget(client, coord_type='E', coord_pos='C',
+                              coord_start_dim1=43.5, coord_start_dim2=15.25)
+        self.assertIn('EC 43.5 -15.25 X 50 30 ', txt)
+
+    async def test_earth_upper_left_longitude_is_east_positive_for_the_caller(self):
+        client = self.make_client(adir_record(100, 40, 50, 30, 2, 4))
+        txt = await self.aget(client, coord_type='E', coord_pos='U',
+                              coord_start_dim1=40.0, coord_start_dim2=100.5)
+        self.assertIn('EU 40.0 -100.5 X 50 30 ', txt)
+
+    async def test_earth_center_from_the_header_is_sent_as_the_card_says(self):
+        # the 'Center longitude' card is already west positive, like the wire
+        client = self.make_client(adir_record(100, 40, 50, 30, 2, 4,
+                                              cards=['Center latitude = 12.5', 'Center longitude = 137.2']))
+        txt = await self.aget(client, coord_type='E', coord_pos='C')
+        self.assertIn('EC 12.5 137.2 X 50 30 ', txt)
+
+    def test_negate_longitude(self):
+        from pyadde.client import _negate_longitude
+        self.assertEqual(_negate_longitude(90.0), -90.0)
+        self.assertEqual(_negate_longitude(-75), 75)
+        self.assertEqual(_negate_longitude('90.0'), '-90.0')
+        self.assertEqual(_negate_longitude('-75.5'), '75.5')
 
 
 if __name__ == '__main__':

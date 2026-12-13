@@ -29,6 +29,14 @@ VALID_COORD_POS = 'U', 'C'
 
 
 
+def _negate_longitude(lon):
+    """East positive (what the caller gives, as in the VisAD Java client) to west positive (what the server wants)."""
+    if isinstance(lon, str):
+        lon = lon.strip()
+        return lon[1:] if lon.startswith('-') else '-' + lon
+    return -lon
+
+
 class AddeClient():
 
     __excluded_arg_names__ = 'self',
@@ -729,7 +737,8 @@ class AddeClient():
         :param coord_type: coordinate type, E)arth, (I)mage (original coord system, (A)rea;
         :param coord_pos: str (C)entered or (U)pper; no default)
                 This arg is used with the next two parameters; for example,
-                to return an image centered at latitude 43.5 and longitude 90.0, the client request will contain EC 43.5 90.0
+                to return an image centered at latitude 43.5 and longitude 90.0 W, pass -90.0 (longitudes are east positive, as in the VisAD Java client;
+                the request sent to the server contains EC 43.5 90.0)
                 to return the whole image the client requets will contain AU 0 0 X nline nelems
         :param coord_start_dim1: lat or line number
         :param coord_start_dim2: lon or emement number
@@ -869,12 +878,17 @@ class AddeClient():
             if coord_pos == 'C':
                 if coord_start_dim1 is None and coord_start_dim2 is None: #user supplied nothing let's use the header
                     if adir is not None:
+                        # the 'Center longitude' card is already west positive, as the server wants it
                         coord_start_dim1, coord_start_dim2 = adir.ssp
                     else:
                         raise Exception(f'Please suply args coord_start_dim1 and coord_start_dim2 (latlon coordinates center of the image)')
+                else:
+                    coord_start_dim2 = _negate_longitude(coord_start_dim2)
 
             if coord_pos == 'U':
 
+                if coord_start_dim1 is not None and coord_start_dim2 is not None:
+                    coord_start_dim2 = _negate_longitude(coord_start_dim2)
                 if coord_start_dim1 is None and coord_start_dim2 is None:
                     # user supplied nothing , image nav could be be used to compute the upper eft corenr latlon.
                     #however thi is not feasible because of GEOS proejction
