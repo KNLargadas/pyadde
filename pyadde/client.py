@@ -915,9 +915,13 @@ class AddeClient():
             if coord_pos == 'C':
                 if coord_start_dim1 is None and coord_start_dim2 is None:
                     if adir is not None:
-                        start_line, end_line, start_elem, end_elem = adir.imgbox
-                        coord_start_dim1 = start_line + (end_line-start_line)//2
-                        coord_start_dim2 = start_elem + (end_elem-start_elem)//2
+                        # In image coordinates the server starts the window (n-1)//2 samples before the centre
+                        # it is given (area coordinates use n//2). This centre makes it return the whole image.
+                        lines, elems = adir.size
+                        line_idx = (lines - 1) // 2
+                        elem_idx = (elems - 1) // 2
+                        coord_start_dim1 = adir.line_ul + line_idx * adir.line_res
+                        coord_start_dim2 = adir.element_ul + elem_idx * adir.element_res
                     else:
                         raise Exception(
                             f'Please suply args coord_start_dim1 and coord_start_dim2 (image coordinates center of the image)')

@@ -45,7 +45,14 @@ class AgetCoordsTest(unittest.IsolatedAsyncioTestCase):
         # image coordinates of the box: lines 100..200, elements 40..160
         client = self.make_client(adir_record(100, 40, 50, 30, 2, 4))
         txt = await self.aget(client, coord_type='I', coord_pos='C')
-        self.assertIn('IC 150 100 X 50 30 ', txt)
+        # the server starts the window (n-1)//2 samples before the centre: 24 lines of 2 and 14
+        # elements of 4 from the upper left give the centre that returns the whole image
+        self.assertIn('IC 148 96 X 50 30 ', txt)
+
+    async def test_image_coord_center_of_an_odd_sized_image(self):
+        client = self.make_client(adir_record(100, 40, 51, 31, 2, 4))
+        txt = await self.aget(client, coord_type='I', coord_pos='C')
+        self.assertIn('IC 150 100 X 51 31 ', txt)
 
     async def test_image_coord_upper_left(self):
         client = self.make_client(adir_record(100, 40, 50, 30, 2, 4))
