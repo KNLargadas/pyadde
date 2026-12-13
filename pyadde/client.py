@@ -749,7 +749,9 @@ class AddeClient():
         :param etime: end time for the time range to search, str eg hh:mm:ss
         :param aux: str, YES or NO (defaylt=NO) inclide extra calib info in comments
         :param band: int or string 'ALL
-        :param unit: str, calibration type requested
+        :param unit: str, calibration type requested, for example RAW, BRIT or TEMP. The units a band offers are the
+                'unit' comment cards of its directory, ask for them with adir(..., aux='YES'). When it is not given
+                the first unit listed is used (AreaDirectory.get_units)
         :param spac: number of bytes per data point, default=wtored in format
         :param cal: ???
         :param lmag: line magnification factor, blow ups are done on the client to conserve transmission bandwidth (default=1); values must be integers; negative numbers mean a blowdown must be performed
