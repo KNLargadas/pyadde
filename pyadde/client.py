@@ -1,5 +1,6 @@
 import ast
 import asyncio
+import socket
 import struct
 import sys
 from pyadde import util
@@ -60,6 +61,7 @@ class AddeClient():
         for n in  'version', 'trace':
             self.generic_args[n] = getattr(self, n)
         self._binary_content_ = None
+        self._server_ip_int = None
 
 
     async def __aenter__(self):
@@ -108,7 +110,7 @@ class AddeClient():
         local_ip_int = [127, 0, 1, 1]
 
 
-        server_ip_int = util.host2int(self.host)
+        server_ip_int = self._server_ip_int or util.host2int(self.host)  # set by _resolve_server_ip_, no DNS here
 
         version = struct.pack('>i', 1)
 
@@ -148,8 +150,17 @@ class AddeClient():
 
         return preamble + req_body
 
+    async def _resolve_server_ip_(self):
+        """Look the server address up once, without blocking the event loop, for the requests."""
+        if self._server_ip_int is None:
+            infos = await asyncio.get_running_loop().getaddrinfo(self.host, self.port, family=socket.AF_INET,
+                                                                  type=socket.SOCK_STREAM)
+            self._server_ip_int = tuple(map(int, infos[0][4][0].split('.')))
+        return self._server_ip_int
+
     async def _query_server_(self, req_type=None, req_text=None, read_in_chunks=False, timeout=None):
 
+        await self._resolve_server_ip_()
         bin_req  = self._create_bin_req_(req_type=req_type, req_text=req_text)
 
         try:

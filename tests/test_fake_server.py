@@ -38,6 +38,18 @@ class QueryServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(data, b'hello adde')
         self.assertIn(b'GRP DESC 1 0', srv.requests[0])
 
+    async def test_server_address_is_resolved_once_without_blocking(self):
+        from unittest import mock
+        from pyadde import util
+        async with FakeAddeServer(b'x') as srv:
+            client = AddeClient(host='localhost', port=srv.port, conn_timeout=2)
+            with mock.patch.object(util, 'host2int', side_effect=AssertionError('blocking lookup')):
+                await client._query_server_(req_type='adir', req_text='GRP DESC 1 0 ', timeout=2)
+                await client._query_server_(req_type='adir', req_text='GRP DESC 1 0 ', timeout=2)
+        self.assertEqual(client._server_ip_int, (127, 0, 0, 1))
+        # the server address in the request is the resolved one
+        self.assertEqual(srv.requests[0][4:8], bytes([127, 0, 0, 1]))
+
 
 if __name__ == '__main__':
     unittest.main()
