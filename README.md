@@ -1,7 +1,8 @@
 This library is a python 3 implementation of UniWISC's ADDE client binary protocol.
 
 The ADDE is little documented and is quite capable (it can resample images on the fly for example).
-This lib can free you from McIDAS-V and McIDAS-X but it is not as stable/tested/advanced as this software packages are.
+This library can free you from McIDAS-V and McIDAS-X but it is not as stable/tested/advanced 
+as this software packages are.
 It needs Python 3.11 or later and works in an asynchronous manner (``asyncio``).
 
 SSEC has quite many ADDE servers and UCAR has some as well.
@@ -14,13 +15,9 @@ The lib depends on the ``pyarea`` library because ADDE actually transfers McIDAS
 pip install .
 ```
 
-``pyarea`` and ``numpy`` are installed with it. To run the tests: ``pip install ".[test]"`` and ``pytest``.
+``pyarea`` and ``numpy`` are installed with it.
 
 ## Usage
-
-The client follows the VisAD Java client (``edu.wisc.ssec.mcidas.adde``), so the keywords and their rules are the
-ones of the ADDE server documentation. The examples use the public GOES-18 mesoscale sector on ``adde.ucar.edu``
-(group ``WEST``, descriptor ``M1C13``, band 13).
 
 ```python
 import asyncio
@@ -35,7 +32,7 @@ asyncio.run(main())
 
 ``AddeClient(host, port=112, user='XXXX', project=0, ...)``: port 112 is the one that sends gzip compressed
 answers, the other ports are returned as they come. ``user`` is 4 characters and ``project`` a number, both go
-into every request. The ``password`` argument is accepted and not sent, like in the Java client.
+into every request. The ``password`` argument is accepted but not sent, like in the Java client.
 
 ### Directories: ``adir``
 
@@ -52,8 +49,7 @@ for d in adirs:
   them. A single number ``N`` means ``N N``, a number that is not positive ``-N`` means ``-N 0``, so ``position=-9``
   gives the newest 10 images. A tuple, ``(3, 5)``, is a range.
 * ``day`` is **one day** (``yyyy-mm-dd``, ``yyyyddd`` or ``yyddd``). ADDE image requests do not take a range of
-  days. For several days, ask day by day (a day without images is an error of the server, catch it) and join the
-  directories.
+  days. For several days, ask day by day.
 * ``stime`` and ``etime`` (``hh:mm:ss``) are the time window of that day.
 * ``aux='YES'`` adds the calibration cards to the directories (see the units below).
 
@@ -104,24 +100,7 @@ img = await c.aget(group='WEST', descriptor='M1C13', position=0, band=13, unit='
 
 ### The saved files
 
-``save`` writes a McIDAS AREA file (``.pyarea``) with the navigation, so it can be read with ``pyarea``,
-which also has ``scripts/area_to_geotiff.py``.
-
-### Checking a server by hand
-
-The tests of ``tests/`` run offline (a fake ADDE server). ``pyadde/test/test_client.py`` is a script to run
-against a real one:
-
-```
-python pyadde/test/test_client.py adde.ucar.edu WEST M1C13 13
-```
-
-It prints the groups, the units of the newest image and fetches it with the four coordinate types.
-
-## Not in the Java client, not here
-
-* Only the gzip compressed port 112 and uncompressed ports (500) are handled, not 503 (Unix compress).
-* No range of days for images.
+``save`` writes a McIDAS AREA file (``.pyarea``) with the navigation. It can also be read with ``pyarea``.
 
 ## License
 
