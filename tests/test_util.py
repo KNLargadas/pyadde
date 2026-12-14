@@ -48,6 +48,11 @@ class UtilTest(unittest.TestCase):
         self.assertEqual(calls, [2, 1, 1, 1])
         self.assertEqual(plain.__name__, 'plain')
 
+    def test_no_local_address_helpers(self):
+        # they connected a socket to gmail.com to find the address, and nothing used them
+        self.assertFalse(hasattr(util, 'get_local_ip'))
+        self.assertFalse(hasattr(util, 'getNetworkIp'))
+
     def test_no_sudo_helpers(self):
         self.assertFalse(hasattr(util, 'flush_cache'))
         with self.assertRaises(TypeError):

@@ -18,26 +18,6 @@ def isiter(a):
         return False
 
 
-def getNetworkIp():
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-    s.connect(('<broadcast>', 0))
-    ip = s.getsockname()[0]
-    s.close()
-    return ip
-
-def get_local_ip():
-    try:
-        '''Get the IP address of the local host'''
-        # http://stackoverflow.com/questions/166506/finding-local-ip-addresses-using-pythons-stdlib
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("gmail.com",80))
-        ip = s.getsockname()[0]
-        s.close()
-        return ip
-    except Exception as e:
-        return getNetworkIp()
-
 def host2int(host):
     """
 

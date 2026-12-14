@@ -24,12 +24,6 @@ if __name__ == '__main__':
     logging.basicConfig()
     logging.getLogger().setLevel('INFO')
 
-    try:
-        print(util.get_local_ip())
-        print(util.getNetworkIp())
-    except OSError as e:  # no network, or no broadcast route
-        print('could not get the local address:', e)
-
     n = 500
     m = 400
     k1 = 4
