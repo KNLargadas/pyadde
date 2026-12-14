@@ -42,7 +42,7 @@ class QueryServerTest(unittest.IsolatedAsyncioTestCase):
         from unittest import mock
         from pyadde import util
         async with FakeAddeServer(b'x') as srv:
-            client = AddeClient(host='localhost', port=srv.port, conn_timeout=2)
+            client = AddeClient(host='127.0.0.1', port=srv.port, conn_timeout=2)
             with mock.patch.object(util, 'host2int', side_effect=AssertionError('blocking lookup')):
                 await client._query_server_(req_type='adir', req_text='GRP DESC 1 0 ', timeout=2)
                 await client._query_server_(req_type='adir', req_text='GRP DESC 1 0 ', timeout=2)
