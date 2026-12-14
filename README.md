@@ -24,7 +24,7 @@ import asyncio
 from pyadde.client import AddeClient
 
 async def main():
-    async with AddeClient(host='adde.ucar.edu', user='DAS', project=6999) as c:
+    async with AddeClient(host='adde.ucar.edu', user='XXXX', project=0) as c:
         print(c.json_content())          # the groups and descriptors of the server (PUBLIC.SRV), as JSON
 
 asyncio.run(main())
