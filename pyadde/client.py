@@ -646,7 +646,7 @@ class AddeClient():
                                 nlines=None, nelems=None,  # image props
                                 day=None, stime=None, etime=None,
                                 band=None, unit=None, spac=None, cal=None,
-                                lmag=None, emag=None, doc=None, aux=None
+                                lmag=None, emag=None, doc=None, aux=None, nav=None
 
                                 ):
 
@@ -706,6 +706,7 @@ class AddeClient():
         unit_str = f'UNIT={unit} ' if unit else ''
         spac_str = f'SPAC={spac} ' if spac else ''
         cal_str = f'CAL={cal} ' if cal else ''
+        nav_str = f'NAV={nav} ' if nav else ''
 
         aux_str = f'AUX={aux} ' if aux else ''
         doc_str = f'DOC={doc} 'if doc else ''
@@ -720,7 +721,7 @@ class AddeClient():
         extra_str = ' '.join(extra_args) or ''
 
 
-        req_text = f'{dataset_str}{coord_str}{lmag_str}{emag_str}{band_str}{day_str}{time_str}{unit_str}{spac_str}{cal_str}{doc_str}{aux_str}{extra_str}'
+        req_text = f'{dataset_str}{coord_str}{lmag_str}{emag_str}{band_str}{day_str}{time_str}{unit_str}{spac_str}{cal_str}{nav_str}{doc_str}{aux_str}{extra_str}'
 
 
         return req_text
@@ -731,7 +732,7 @@ class AddeClient():
                    nlines=None, nelems=None,   #image props
                    day=None, stime=None, etime=None,
                    band=None, unit=None, spac='X', cal='X',
-                   lmag=1, emag=1, doc='YES', aux='YES',
+                   lmag=1, emag=1, doc='YES', aux='YES', nav=None,
 
 
 
@@ -769,6 +770,9 @@ class AddeClient():
         :param emag: element magnification factor, blow ups are done on the client to conserve transmission bandwidth (default=1) values must be integers; negative numbers mean a blowdown must be performed
         :param doc: if YES, include the line documentation block default on server=NO
         :param aux: if YES, additional calibration information is sent, default on server=NO
+        :param nav: str, the navigation to send, X (the default of the server) is the one of the satellite data
+                (orbit and attitude). LALO sends the lat-lon navigation of the image instead (nav=<lalo> in the
+                VisAD Java client), which is a grid of lat/lon values and not the geometry of the satellite
         :return: an instance of McIDAS Area file object
 
         ADDE server features inconsistent behaviour for band keyword
@@ -961,7 +965,7 @@ class AddeClient():
             nlines=nlines, nelems=nelems,
             day=day, stime=stime, etime=etime, band=band,
             unit=unit, spac=spac, cal=cal,
-            lmag=lmag, emag=emag, doc=doc, aux=aux
+            lmag=lmag, emag=emag, doc=doc, aux=aux, nav=nav
 
         )
 

@@ -87,6 +87,13 @@ class AgetCoordsTest(unittest.IsolatedAsyncioTestCase):
         txt = await self.aget(client, coord_type='E', coord_pos='C')
         self.assertIn('EC 12.5 137.2 X 50 30 ', txt)
 
+    async def test_nav_is_sent_when_asked_for(self):
+        client = self.make_client(adir_record(100, 40, 50, 30, 2, 4))
+        txt = await self.aget(client, coord_type='A', coord_pos='U')
+        self.assertNotIn('NAV=', txt)
+        txt = await self.aget(client, coord_type='A', coord_pos='U', nav='LALO')
+        self.assertIn(' NAV=LALO ', txt)
+
     def test_negate_longitude(self):
         from pyadde.client import _negate_longitude
         self.assertEqual(_negate_longitude(90.0), -90.0)
